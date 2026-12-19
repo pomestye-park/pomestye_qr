@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#160f0c">
+<meta name="description" content="Пицца «Дары моря» и лосось на гриле. Откройте состав блюда в меню ресторана «Поместье-Парк».">
+<title>Меню — Поместье-Парк</title>
+<link rel="stylesheet" href="menu.css">
+</head>
+<body>
+<main id="pp-page">
+<div id="pp-qr" lang="ru" class="pp-root">
+  <div class="pp-shell" aria-label="Меню ресторана «Поместье-Парк»">
+    <header class="pp-head">
+      <button type="button" class="pp-nav pp-prev pp-control" aria-label="Предыдущее блюдо">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4-8 8 8 8"/></svg>
+      </button>
+      <span class="pp-rule"></span>
+      <span class="pp-crest" role="img" aria-label="Поместье-Парк, клуб-ресторан"></span>
+      <span class="pp-rule"></span>
+      <button type="button" class="pp-nav pp-next pp-control" aria-label="Следующее блюдо">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg>
+      </button>
+    </header>
+    <button class="pp-stage pp-control" aria-label="Разобрать блюдо на ингредиенты" type="button" aria-expanded="false" aria-controls="pp-ingredients">
+      <canvas width="828" height="860" aria-hidden="true"></canvas>
+      <span class="pp-loader" role="status">Загружаем меню…</span>
+    </button>
+    <div class="pp-details">
+      <div class="pp-note">
+        <div class="pp-meta"><span class="pp-type">Пицца</span><i></i><span class="pp-grams">400 г</span></div>
+        <div class="pp-count"><span>01</span><b></b>02</div>
+      </div>
+      <div class="pp-copy" aria-live="polite" aria-atomic="true">
+        <div class="pp-row"><h2>Дары моря</h2><strong>1 740 ₽</strong></div>
+        <p>Страчателла, цукини, лосось, креветки и кальмар.</p>
+        <span id="pp-ingredients" hidden></span>
+      </div>
+      <button type="button" aria-expanded="false" aria-controls="pp-ingredients" class="pp-action pp-control">
+        <svg class="pp-stack" viewBox="0 0 28 28" aria-hidden="true">
+          <path d="m2 8 12-6 12 6-12 6Z"/><path d="m2 14 12 6 12-6"/><path d="m2 20 12 6 12-6"/>
+        </svg>
+        <span>Разобрать на ингредиенты</span>
+        <svg class="pp-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 15 8-8 8 8"/></svg>
+      </button>
+      <button type="button" class="pp-scroll pp-control" aria-label="Листать меню">
+        <span>Листайте вниз</span>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5l6 6 6-6"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script defer src="menu.js"></script>
+</main><div id="pp-track" aria-hidden="true"></div>
+
+</body>
+</html>
