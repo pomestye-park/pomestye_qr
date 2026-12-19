@@ -261,11 +261,11 @@ async function makeScene(d){
  return layersFor(d,pic,Object.fromEntries(layers),crops);
 }
 const limited=window.matchMedia('(prefers-reduced-motion: reduce)');
-function wire(d){
+function wire(d,preview){
  const pic=q('.pic'),can=q('canvas'),ctx=can.getContext('2d'),hint=q('.reveal span'),reveal=q('.reveal');
  const ratio=Math.min(3,Math.max(2,window.devicePixelRatio||1));
  can.width=414*ratio;can.height=430*ratio;
- let alive=true,paint,track=1,now=0,dest=0,frame=0,last=0,flight=0,at=-1;
+ let alive=true,paint,track=1,now=0,dest=0,frame=0,last=0,flight=0,at=-1,intro=0;
  const measureTrack=()=>{track=Math.max(1,document.documentElement.scrollHeight-window.innerHeight)};
  const position=()=>Math.min(1,Math.max(0,window.scrollY/track));
  function put(t){
@@ -275,7 +275,25 @@ function wire(d){
   const words=p>.53?'Собрать блюдо':'Разобрать на ингредиенты';
   if(hint.textContent!==words){hint.textContent=words;reveal.setAttribute('aria-expanded',String(p>.53));pic.setAttribute('aria-label',words)}
   q('.strip i').style.transform='scaleX('+t+')';
-  const cue=q('.cue'),cueText=t>.98?'Снова вверх':t>.6?'Собираем блюдо':t>.39?'Листайте, чтобы собрать':'Листайте вниз';if(cue.textContent!==cueText)cue.textContent=cueText;
+  const cue=q('.cue'),cueText=intro?'Листайте вниз':t>.98?'Снова вверх':t>.6?'Собираем блюдо':t>.39?'Листайте, чтобы собрать':'Листайте вниз';if(cue.textContent!==cueText)cue.textContent=cueText;
+ }
+ // Preview only drives the scene. The full scroll range stays available afterwards.
+ function stopIntro(){
+  preview=false;cancelAnimationFrame(intro);intro=0;
+ }
+ function playIntro(){
+  if(!preview||limited.matches||position()!==0)return;
+  cancelAnimationFrame(frame);frame=0;
+  let start;
+  function run(t){
+   start??=t;
+   const elapsed=t-start;
+   const u=Math.max(0,Math.min(1,elapsed/540,(1330-elapsed)/510));
+   if(elapsed>=1330||limited.matches){stopIntro();now=dest=0;put(0);return}
+   now=.4*u*u*(3-2*u);put(now);
+   intro=requestAnimationFrame(run);
+  }
+  intro=requestAnimationFrame(run);
  }
  function tick(t){
   frame=0;const dt=Math.max(6,Math.min(50,t-last));last=t;
@@ -283,12 +301,18 @@ function wire(d){
   now=limited.matches||Math.abs(delta)<.0006?dest:now+Math.sign(delta)*Math.min(Math.abs(delta)*(1-Math.exp(-dt/65)),dt*.00089);
   put(now);if(dest!==now)frame=requestAnimationFrame(tick);
  }
- function follow(){if(flight)return;dest=position();if(!frame){last=performance.now();frame=requestAnimationFrame(tick)}}
+ function follow(){
+  if(flight)return;
+  dest=position();
+  if(preview){if(!dest)return;stopIntro()}
+  if(!frame){last=performance.now();frame=requestAnimationFrame(tick)}
+ }
  function resize(){measureTrack();follow()}
- function cancel(){if(flight){cancelAnimationFrame(flight);flight=0;follow()}}
+ function cancel(){if(preview||flight){stopIntro();cancelAnimationFrame(flight);flight=0;follow()}}
  function toggle(){
+  stopIntro();
   cancelAnimationFrame(flight);cancelAnimationFrame(frame);frame=0;
-  const from=now,to=now>.21&&now<.79?1:.5,started=performance.now();
+  const from=now,to=now>.21&&now<.79?(position()===0?0:1):.5,started=performance.now();
   const run=t=>{const u=limited.matches?1:Math.max(0,Math.min(1,(t-started)/1060));
    now=dest=from+(to-from)*u*u*(3-2*u);
    window.scrollTo(0,track*now);put(now);if(u<1)flight=requestAnimationFrame(run);else flight=0};
@@ -296,10 +320,10 @@ function wire(d){
  }
  pic.onclick=reveal.onclick=toggle;
  measureTrack();now=dest=position();put(now);
- makeScene(d).then(renderer=>{if(alive){paint=renderer;put(now)}}).catch(()=>{if(alive){dispose();hint.textContent='Повторить загрузку';pic.onclick=reveal.onclick=()=>render(window.scrollY);q('.cue').textContent='Фото загружается с ошибкой'}});
+ makeScene(d).then(renderer=>{if(alive){paint=renderer;put(now);playIntro()}}).catch(()=>{if(alive){dispose();hint.textContent='Повторить загрузку';pic.onclick=reveal.onclick=()=>render(window.scrollY,true);q('.cue').textContent='Фото загружается с ошибкой'}});
  const events=[['scroll',follow],['resize',resize],['touchstart',cancel],['wheel',cancel],['keydown',cancel]];
  events.forEach(([ev,fn])=>window.addEventListener(ev,fn,{passive:true}));
- dispose=()=>{alive=false;events.forEach(([ev,fn])=>window.removeEventListener(ev,fn));cancelAnimationFrame(frame);cancelAnimationFrame(flight);paint=null};
+ dispose=()=>{alive=false;stopIntro();events.forEach(([ev,fn])=>window.removeEventListener(ev,fn));cancelAnimationFrame(frame);cancelAnimationFrame(flight);paint=null};
 }
 function row(d,cart=false,waiter=false){
  const count=bag[d.id]||0;
@@ -340,7 +364,7 @@ function detail(d){
  '<div class="solo"><div class="strip"><i></i></div><div class="meters"><span>'+names[d.g]+' · '+d.mass+'</span><span class="cue">Листайте вниз</span></div>'+title(d.name)+'<p class="hint">'+(d.note||alt)+(d.noDiscount?' · Без скидок':'')+'</p></div>'+
  '<button class="reveal" type="button" aria-expanded="false">'+stack+'<span>Разобрать на ингредиенты</span>'+arrow+'</button>'
 }
-function render(y=0){
+function render(y=0,preview=false){
  dispose();dispose=()=>{};
  const {num,sum,min}=total(),normal=s.mode==='menu',wait=s.mode==='waiter',dish=s.mode==='dish';
  document.body.classList.toggle('viewing',dish);
@@ -365,14 +389,14 @@ function render(y=0){
  }
  box.innerHTML=html;foot.innerHTML=action;foot.hidden=!action;
  document.title=(dish?menu[s.id].name:wait?'Для официанта':s.mode==='bag'?'Мой выбор':'Меню')+' — Поместье-Парк';
- window.scrollTo(0,y);if(dish)wire(menu[s.id]);
+ window.scrollTo(0,y);if(dish)wire(menu[s.id],preview);
 }
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 const stamp=()=>({pp:1,s,depth,y:window.scrollY});
 const remember=()=>history.replaceState(stamp(),'');
 function visit(state,replace=false){
  if(!replace){remember();depth++}s=state;
- history[replace?'replaceState':'pushState']({...stamp(),y:0},'');render();
+ history[replace?'replaceState':'pushState']({...stamp(),y:0},'');render(0,s.mode==='dish');
 }
 function goBack(){if(depth>0)history.back();else visit(initial(),true)}
 window.addEventListener('popstate',e=>{const h=e.state;if(!h?.pp)return;depth=h.depth;s=h.s;render(h.y)});
