@@ -388,3 +388,7 @@ body:not(.viewing) #pp-flow footer:not([hidden]){position:static;background:none
  #pp-flow .drink p{font-size:14px}
  #pp-flow .pour{min-width:208px}
 }
+#pp-flow .feature canvas{opacity:0;transition:opacity .36s ease}
+#pp-flow .feature .shade{background:linear-gradient(to top,#19120e 0%,#19120ef7 13%,#19120eb0 23%,#19120e00 41%)}
+#pp-flow .tagline{letter-spacing:.13em;background:#1a110b9e}
+#pp-flow .pic canvas{object-fit:fill}
