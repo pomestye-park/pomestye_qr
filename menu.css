@@ -212,6 +212,8 @@ body.viewing #pp-flow .content{grid-template-columns:minmax(0,1fr)}
 #pp-flow .serving img{display:block;width:100%;max-height:76svh;object-fit:contain}
 #pp-flow .serving button{width:100%;color:#edca94;min-height:48px}
 #pp-flow .serving button{text-align:center}
+#pp-flow .pic.cinema .fallback{height:auto;top:auto;bottom:2.2%;width:100%;max-height:58%}
+#pp-flow .pic.cinema.loaded .fallback{visibility:hidden}
 /* Photo index */
 #pp-flow .paper{--gold:#edca94;--ivory:#fff6e8}
 body:not(.viewing) #pp-flow .paper{display:flex;flex-direction:column;padding-bottom:0;background:radial-gradient(ellipse at 18% 0%,#3a271b,transparent 41%),#19120e}
